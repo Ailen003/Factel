@@ -4,7 +4,7 @@
 |---|---|
 | Status | active |
 | Last updated | 2026-12-18 |
-| Current iteration | Ingesta hibrida AMI/CDR y estado en vivo |
+| Current iteration | Politica de proyeccion Redis y lectura CDR por antiguedad |
 
 ## Current State
 
@@ -16,6 +16,9 @@ The current environment could not reach TCP `192.168.2.194:5038`, so the real
 login and call-event smoke test must run from the user's local machine or a
 network location allowed by the PBX firewall. CDR path, column mapping, and
 the Asterisk-side network permission are still pending for an end-to-end test.
+The selected storage policy is CDR as the original source, Redis for live state
+and processed current/previous-month projections, and direct CSV reads for
+older months. No Prisma call table is planned for this requirement.
 The CDR reader supports monthly files such as `Master.csv-202607` through a
 `CDR_CSV_PATTERN` and selects the newest matching file.
 
@@ -23,6 +26,7 @@ The CDR reader supports monthly files such as `Master.csv-202607` through a
 
 | Date | Iteration | Status | Evidence and deferred work |
 |---|---|---|---|
+| 2026-12-18 | Politica de proyeccion Redis y lectura CDR por antiguedad | documented | Decision accepted: AMI remains temporary live state; CDR remains original source; current and previous month use rebuildable Redis projections with company/tariff-aware keys; older months are read directly from CSV. |
 | 2026-12-18 | Ingesta hibrida AMI/CDR y estado en vivo | verification-complete | AMI ahora puede publicar eventos a un cache Redis temporal; el monitor separa `Master.csv` activo del `Master.csv-YYYYMM` del mes actual y usa cursores independientes. Las pruebas Node y los checks de sintaxis pasan. La persistencia definitiva de llamadas y las tarifas por empresa quedan como siguiente limite porque no existen aun en el modelo Prisma. |
 | 2026-10-07 | AMI local smoke test | started | Added a standalone AMI listener, protocol tests, local setup guide, and package command. CDR tailing remains deferred until its path and mapping are supplied. |
 | 2026-10-07 | AMI local smoke test | active | `node --test scripts/asterisk/ami-protocol.test.mjs` passed 3/3. TCP probe to `192.168.2.194:5038` was unreachable from this environment; no AMI login was attempted. ESLint was unavailable because local dependencies are not installed/exposed. The package command now loads the user's existing `.env`. |
