@@ -6,7 +6,7 @@ en una base ni implementa tarifas.
 
 ## Configuración local
 
-Crea `.env.local` en la raíz del proyecto. Ese archivo está ignorado por Git.
+Crea o completa `.env` en la raíz del proyecto. Ese archivo está ignorado por Git.
 
 ```dotenv
 AMI_HOST=192.168.2.194
@@ -19,6 +19,16 @@ AMI_CONNECT_TIMEOUT_MS=10000
 AMI_RECONNECT_MAX_MS=30000
 # 0 = listar canales una vez después del login
 AMI_LIST_INTERVAL_MS=0
+
+# CDR: ruta visible desde el equipo/contenedor que ejecuta el programa
+# Usa CDR_CSV_PATTERN si Asterisk rota por mes, por ejemplo Master.csv-202607
+CDR_CSV_PATTERN=/var/log/asterisk/cdr-custom/Master.csv-*
+CDR_COLUMNS=accountcode,src,dst,dcontext,clid,channel,dstchannel,lastapp,lastdata,start,answer,end,duration,billsec,disposition,amaflags,uniqueid,userfield
+CDR_HAS_HEADER=false
+CDR_SEPARATOR=,
+CDR_QUOTE="
+CDR_POLL_INTERVAL_MS=1000
+CDR_STATE_FILE=.asterisk/cdr-cursor.json
 ```
 
 Ejecuta:
@@ -30,6 +40,38 @@ pnpm asterisk:ami
 Déjalo ejecutándose y realiza una llamada. Deberías ver el login, la acción
 `CoreShowChannels` y eventos como `Newchannel`, `DialBegin`, `BridgeEnter`,
 `DialEnd` y `Hangup`. Finaliza con `Ctrl+C`.
+
+## Ejecutar AMI y CDR juntos
+
+```bash
+pnpm asterisk:monitor
+```
+
+También puedes ejecutar cada parte por separado:
+
+```bash
+pnpm asterisk:ami
+pnpm asterisk:cdr
+```
+
+El lector CDR solo procesa registros terminados en salto de línea. Si Asterisk
+está escribiendo una llamada, conserva la parte incompleta y la procesa en la
+siguiente lectura. Guarda el offset en `CDR_STATE_FILE`, por lo que no vuelve a
+leer todo el archivo después de reiniciar. Si detecta rotación o truncamiento,
+reinicia el cursor de forma segura.
+
+La salida llama `billsec_asterisk` al valor original de Asterisk. No lo llama
+"facturable" todavía: una llamada con `NO ANSWER` puede conservar un `billsec`
+distinto de cero cuando el canal de origen ya fue contestado, aunque el canal
+de destino no haya contestado.
+
+`CDR_CSV_PATH` sirve para un archivo fijo. `CDR_CSV_PATTERN` sirve para
+archivos rotados por mes como `Master.csv-202607`; el lector selecciona el
+nombre más reciente y cambia automáticamente cuando aparece el siguiente.
+La ruta debe ser accesible desde donde corre el proceso. Una ruta del servidor
+Asterisk no es automáticamente visible desde tu PC local: para Docker Swarm
+habrá que montar el directorio, compartirlo o copiar los CDR a un volumen
+accesible.
 
 ## Configuración AMI en Asterisk
 
