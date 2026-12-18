@@ -13,11 +13,17 @@ telephony billing system.
 - Human-readable logging of call lifecycle events.
 - A bidirectional AMI smoke action using `CoreShowChannels`.
 - Follow-up incremental reading of a custom CSV CDR file.
+- Hybrid AMI/CDR ingestion: AMI for temporary live state and CDR for completed
+  records, including the active `Master.csv` and the current-month archive.
+- Optional Redis caching for live AMI state with expiration and cleanup on
+  `Hangup`.
 
 ## Explicit exclusions
 
-No database, pricing, invoices, billing logic, web panel, or automatic writes to
-the existing conversation-processing product are included in this increment.
+No invoices, web panel, or automatic writes to the existing
+conversation-processing product are included in this increment. Durable call
+storage and company-specific pricing remain separate follow-up boundaries; the
+current increment only establishes the ingestion and live-cache boundaries.
 The utility is intended to run as a long-lived CLI/container process, not as a
 Vercel serverless request.
 

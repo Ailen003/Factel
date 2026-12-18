@@ -3,9 +3,10 @@ import net from "node:net";
 import { encodeAmiAction, takeAmiMessages } from "./ami-protocol.mjs";
 
 export class AmiClient {
-  constructor(config, log = console.log) {
+  constructor(config, log = console.log, onEvent = undefined) {
     this.config = config;
     this.log = log;
+    this.onEvent = onEvent ?? (() => {});
     this.socket = undefined;
     this.listInterval = undefined;
     this.actionSequence = 0;
@@ -97,6 +98,7 @@ export class AmiClient {
     }
 
     this.reportLifecycleEvent(message);
+    this.onEvent(message);
     this.timestamped(`AMI evento ${message.Event}`, message);
   }
 

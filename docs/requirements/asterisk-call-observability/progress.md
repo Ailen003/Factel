@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Status | active |
-| Last updated | 2026-10-14 |
-| Current iteration | Estructura AMI + lector CDR |
+| Last updated | 2026-12-18 |
+| Current iteration | Ingesta hibrida AMI/CDR y estado en vivo |
 
 ## Current State
 
@@ -23,6 +23,7 @@ The CDR reader supports monthly files such as `Master.csv-202607` through a
 
 | Date | Iteration | Status | Evidence and deferred work |
 |---|---|---|---|
+| 2026-12-18 | Ingesta hibrida AMI/CDR y estado en vivo | verification-complete | AMI ahora puede publicar eventos a un cache Redis temporal; el monitor separa `Master.csv` activo del `Master.csv-YYYYMM` del mes actual y usa cursores independientes. Las pruebas Node y los checks de sintaxis pasan. La persistencia definitiva de llamadas y las tarifas por empresa quedan como siguiente limite porque no existen aun en el modelo Prisma. |
 | 2026-10-07 | AMI local smoke test | started | Added a standalone AMI listener, protocol tests, local setup guide, and package command. CDR tailing remains deferred until its path and mapping are supplied. |
 | 2026-10-07 | AMI local smoke test | active | `node --test scripts/asterisk/ami-protocol.test.mjs` passed 3/3. TCP probe to `192.168.2.194:5038` was unreachable from this environment; no AMI login was attempted. ESLint was unavailable because local dependencies are not installed/exposed. The package command now loads the user's existing `.env`. |
 | 2026-10-14 | Estructura AMI + lector CDR | active | Separado el cliente AMI reutilizable y añadido lector CSV incremental con cursor persistente, tolerancia a registros incompletos, comillas, rotación/truncamiento y comandos `asterisk:cdr`/`asterisk:monitor`. Falta validar contra el archivo real de Asterisk. |

@@ -35,7 +35,7 @@
     "asterisk:ami": "node --env-file=.env scripts/asterisk/ami-listener.mjs",
     "asterisk:cdr": "node --env-file=.env scripts/asterisk/cdr-listener.mjs",
     "asterisk:monitor": "node --env-file=.env scripts/asterisk/monitor.mjs",
-    "test:asterisk": "node --test scripts/asterisk/ami-protocol.test.mjs scripts/asterisk/cdr-csv-reader.test.mjs",
+    "test:asterisk": "node --test scripts/asterisk/ami-protocol.test.mjs scripts/asterisk/cdr-csv-reader.test.mjs scripts/asterisk/live-call-cache.test.mjs",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
     "verify:fast": "pnpm test:unit:run && pnpm typecheck:fast && pnpm lint:fast",

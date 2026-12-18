@@ -29,6 +29,7 @@ CDR_SEPARATOR=,
 CDR_QUOTE="
 CDR_POLL_INTERVAL_MS=1000
 CDR_STATE_FILE=.asterisk/cdr-cursor.json
+REDIS_URL=redis://:secreto@localhost:6379/0
 ```
 
 Ejecuta:
